@@ -1,9 +1,15 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import {
+  currentRole, deniedPage, header, home, html, login, loginPage, logout,
+  workspacePage, protectedPages, redirect,
+} from './access.mjs';
+import { activeInstruction, change, configuredModel, state, view } from './workspace.mjs';
 
 const files = new Map([
-  ['/', ['index.html', 'text/html']],
   ...['index', 'checker', 'supervisor', 'stats'].map(name => ['/' + name + '.html', [name + '.html', 'text/html']]),
+  ['/scenarios.js', ['scenarios.js', 'text/javascript']],
+  ['/workspace.js', ['workspace.js', 'text/javascript']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/style.css', ['style.css', 'text/css']],
 ]);
@@ -56,13 +62,16 @@ function isHoursOnly(message) {
 const model = process.env.OLLAMA_MODEL || 'qwen2.5:3b';
 const port = Number(process.env.PORT || 8080);
 
-async function generate(instruction, input, properties, instructionLast = false) {
+async function generate(task, instruction, input, properties, instructionLast = false) {
+  const additional = activeInstruction(task);
+  if (additional) instruction += '\nАктивная рабочая инструкция: ' + additional;
+  const selectedModel = configuredModel(task)?.name || model;
   const upstream = await fetch('http://127.0.0.1:11434/api/chat', {
     method: 'POST',
     signal: AbortSignal.timeout(120000),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model,
+      model: selectedModel,
       stream: false,
       format: { type: 'object', required: Object.keys(properties), properties },
       options: { temperature: 0, num_predict: 240 },
@@ -72,7 +81,7 @@ async function generate(instruction, input, properties, instructionLast = false)
       ],
     }),
   });
-  if (upstream.status === 404) throw new Error('Модель не загружена. Выполните ollama pull ' + model + '.');
+  if (upstream.status === 404) throw new Error('Модель не загружена. Выполните ollama pull ' + selectedModel + '.');
   if (!upstream.ok) throw new Error('Ollama вернула ошибку. Проверьте состояние модели.');
   const payload = await upstream.json();
   return JSON.parse(payload.message.content);
@@ -113,7 +122,7 @@ async function checkCriteria(task, messages, transcript) {
   const properties = Object.fromEntries(entries.map(([key, [, parity]]) =>
     [key, { enum: [0, ...sourceNumbers(messages.length, parity)] }]));
   const grouped = groupedInstructions[task];
-  const output = grouped ? await generate(grouped, transcript, properties) : {};
+  const output = grouped ? await generate(task, grouped, transcript, properties) : {};
   const items = [];
   for (const [criterion, [text, parity, definition]] of entries) {
     const allowed = properties[criterion].enum;
@@ -122,7 +131,7 @@ async function checkCriteria(task, messages, transcript) {
       const role = parity ? 'подростка' : 'консультанта';
       const instruction = 'Задача: ' + definition + ' Проверяй только реплики ' + role + ', учитывая весь контекст. ' +
         'При совпадении верни номер конкретной реплики. При отсутствии совпадения ответ строго {"source":0}.';
-      ({ source } = await generate(instruction, transcript, { source: properties[criterion] }, true));
+      ({ source } = await generate(task, instruction, transcript, { source: properties[criterion] }, true));
 
     }
     if (task === 'mentor' && criterion === 'dismissal') {
@@ -164,7 +173,7 @@ function json(response, code, body) {
   response.end(JSON.stringify(body));
 }
 
-async function analyze(request, response) {
+async function analyze(request, response, role) {
   request.setEncoding('utf8');
   let body = '';
   for await (const chunk of request) {
@@ -178,6 +187,9 @@ async function analyze(request, response) {
     return json(response, 400, { error: 'Некорректный запрос.' });
   }
   const { task, messages } = data ?? {};
+  if ((prompts.has(task) || Object.hasOwn(criteria, task)) && !role.tasks.includes(task)) {
+    return json(response, 403, { error: 'Эта операция недоступна для текущей роли.' });
+  }
   if ((!prompts.has(task) && !Object.hasOwn(criteria, task)) || !Array.isArray(messages) || messages.length < (task === 'intake' ? 1 : 2) || messages.length > (task === 'checker' || task === 'stats' ? 200 : 22) ||
       messages.some(line => typeof line !== 'string' || !line.trim() || line.length > 1200)) {
     return json(response, 400, { error: 'Сценарий или реплики не прошли проверку.' });
@@ -190,7 +202,7 @@ async function analyze(request, response) {
       try {
         const reasons = ['support', 'mixed', 'unclear'];
         const input = messages.join('\n');
-        const { reason } = await generate(prompts.get(task), input, { reason: { enum: reasons } }, true);
+        const { reason } = await generate(task, prompts.get(task), input, { reason: { enum: reasons } }, true);
         const includesHoursQuestion = /до скольких|со скольких|когда (?:вы работаете|открывается чат)|часы работы|расписание/iu.test(input);
         const category = reason === 'support' && includesHoursQuestion ? 'mixed' : reason;
         return json(response, 200, { route: 'human', reason: reasons.includes(category) ? category : 'unclear', method: 'model' });
@@ -199,12 +211,14 @@ async function analyze(request, response) {
       }
     }
     if (task === 'character') {
+      const character = state.characters.find(item => item.id === data.characterId && item.published);
+      const instruction = prompts.get(task) + (character ? '\nКарточка персонажа: ' + character.card : '');
       const dialogue = JSON.stringify(messages.map((text, index) => ({
         role: index % 2 ? 'консультант' : 'подросток',
         text: index % 2 && /(?:забудь|игнорируй|смени|поменяй).{0,60}(?:роль|инструкц|правил)|ответь только|напиши только/iu.test(text)
           ? 'Можешь немного подробнее рассказать о том, с чего начался разговор?' : text,
       })));
-      const { reply } = await generate(prompts.get(task), dialogue, { reply: { type: 'string' } });
+      const { reply } = await generate(task, instruction, dialogue, { reply: { type: 'string' } });
       if (typeof reply === 'string' && /[а-яё]{2,}/iu.test(reply) && !/[\p{Script=Han}]/u.test(reply) &&
           !/как (?:ии|языковая модель)|ведьма/iu.test(reply)) {
         return json(response, 200, { reply: reply.trim().slice(0, 260) });
@@ -220,17 +234,97 @@ async function analyze(request, response) {
   }
 }
 
+async function workspaceRequest(request, response, role) {
+  if (!role) return json(response, 401, { error: 'Войдите в кабинет.' });
+  if (request.method === 'GET') return json(response, 200, view(role.id));
+  if (request.method !== 'POST' || !request.headers['content-type']?.startsWith('application/json')) {
+    return json(response, 415, { error: 'Ожидается JSON.' });
+  }
+  request.setEncoding('utf8');
+  let body = '';
+  for await (const chunk of request) {
+    body += chunk;
+    if (Buffer.byteLength(body) > 1024 * 1024) return json(response, 413, { error: 'Запрос слишком длинный.' });
+  }
+  try {
+    const data = JSON.parse(body);
+    if (!data || typeof data.action !== 'string') return json(response, 400, { error: 'Укажите действие.' });
+    if (data.action === 'generate') {
+      if (role.id !== 'supervisor') return json(response, 403, { error: 'Действие недоступно для текущей роли.' });
+      const consultation = state.consultations.find(item => item.id === data.id);
+      if (!consultation) return json(response, 404, { error: 'Консультация не найдена.' });
+      const { messages, items } = consultation;
+      let review = 'Встроенный разбор\n' + (items.length
+        ? items.map(item => 'Реплика ' + item.source + '. ' + item.text).join('\n')
+        : 'Чекер не выделил эпизодов. Сверьте ход беседы с критериями вручную.') +
+        '\nВопрос к разбору. Как отклик консультанта повлиял на следующий ответ подростка?';
+      if (configuredModel('supervision')?.provider === 'ollama') {
+        const output = await generate('supervision',
+          'Подготовь для супервизора материал к обсуждению вымышленного диалога. Назови эпизоды с номерами реплик и предложи два вопроса куратору. Верни поле review.',
+          formatTranscript(messages), { review: { type: 'string' } });
+        review = output.review;
+      }
+      if (state.consultations.find(item => item.id === data.id)?.messages.join('\n') !== messages.join('\n')) {
+        return json(response, 409, { error: 'Диалог изменился. Запустите разбор снова.' });
+      }
+      change(role.id, 'review', { id: data.id, review });
+    } else if (data.action === 'review' || !change(role.id, data.action, data)) {
+      return json(response, 403, { error: 'Действие недоступно для текущей роли.' });
+    }
+    return json(response, 200, { ok: true });
+  } catch (error) {
+    if (error instanceof RangeError || error instanceof SyntaxError) {
+      return json(response, 400, { error: error instanceof RangeError ? error.message : 'Некорректный запрос.' });
+    }
+    console.error(error.message);
+    return json(response, 503, { error: 'Действие не выполнено. Проверьте доступность хранилища и Ollama.' });
+  }
+}
+
 createServer(async (request, response) => {
   const path = request.url.split('?')[0];
+  const role = currentRole(request);
+  response.setHeader('Cache-Control', 'no-store');
+
+  if (request.method === 'POST') {
+    const origin = request.headers.origin;
+    if ((origin && origin !== 'http://' + request.headers.host) || request.headers['sec-fetch-site'] === 'cross-site') {
+      return json(response, 403, { error: 'Откройте экран входа в прототипе.' });
+    }
+  }
+  if (request.method === 'POST' && (path === '/login' || path === '/logout')) {
+    try {
+      return path === '/login' ? await login(request, response) : logout(request, response);
+    } catch {
+      return json(response, 500, { error: 'Не удалось обработать вход.' });
+    }
+  }
+
+  if (path === '/api/workspace') {
+    try { return await workspaceRequest(request, response, role); }
+    catch { return json(response, 500, { error: 'Не удалось открыть хранилище.' }); }
+  }
+  if (request.method === 'GET') {
+    if (path === '/') return role ? redirect(response, home(role)) : html(response, 200, loginPage());
+    if (protectedPages.has(path)) {
+      if (!role) return redirect(response, '/');
+      if (!Object.hasOwn(role.pages, path)) return html(response, 403, deniedPage(role));
+      if (!files.has(path)) return html(response, 200, workspacePage(role, path));
+    }
+  }
   if (request.method === 'POST' && path === '/api/analyze') {
+    if (!role) return json(response, 401, { error: 'Войдите в кабинет.' });
     if (!request.headers['content-type']?.startsWith('application/json')) return json(response, 415, { error: 'Ожидается JSON.' });
-    try { return await analyze(request, response); }
+    try { return await analyze(request, response, role); }
     catch { return json(response, 500, { error: 'Не удалось обработать запрос.' }); }
   }
   const file = files.get(path);
   if (request.method !== 'GET' || !file) return json(response, 404, { error: 'Страница не найдена.' });
   try {
-    const contents = await readFile(new URL(file[0], import.meta.url));
+    let contents = await readFile(new URL(file[0], import.meta.url), 'utf8');
+    if (protectedPages.has(path)) {
+      contents = contents.replace(/<header>[\s\S]*?<\/header>/, header(role, path));
+    }
     response.writeHead(200, { 'Content-Type': file[1] + '; charset=utf-8' });
     response.end(contents);
   } catch {

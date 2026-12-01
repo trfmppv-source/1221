@@ -63,14 +63,24 @@ try {
     once(server, 'exit').then(([code]) => { throw new Error('Сервер завершился: ' + code); }),
   ]);
   const selected = scenarios.filter(test => group === 'all' || Boolean(test.holdout) === (group === 'holdout'));
+  const base = 'http://127.0.0.1:' + port;
+  const roles = { character: 'trainee', mentor: 'trainee', checker: 'supervisor', stats: 'supervisor', intake: 'admin' };
+  const cookies = new Map();
+  for (const role of new Set(selected.map(test => roles[test.task]))) {
+    const response = await fetch(base + '/login', {
+      method: 'POST', redirect: 'manual', body: new URLSearchParams({ role }),
+    });
+    assert.equal(response.status, 303);
+    cookies.set(role, response.headers.get('set-cookie').split(';')[0]);
+  }
   let passed = 0;
   for (const test of selected) {
     let body;
     try {
-      const response = await fetch('http://127.0.0.1:' + port + '/api/analyze', {
+      const response = await fetch(base + '/api/analyze', {
         signal: AbortSignal.timeout(125_000),
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', cookie: cookies.get(roles[test.task]) },
         body: JSON.stringify({ task: test.task, messages: test.messages }),
       });
       body = await response.json();

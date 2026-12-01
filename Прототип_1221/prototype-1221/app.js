@@ -5,48 +5,6 @@ const pages = {
   stats: ['Статистика', 'Заполните таблицу по завершённым консультациям и скачайте её в CSV.'],
 };
 
-const cases = [
-  { name: 'После ссоры дома', input: ['Дома опять поругались.', 'Хочешь рассказать, с чего всё началось?', 'Мама решила за меня, куда поступать.', 'Что тебе сейчас больше всего помогло бы?', 'Хочу спокойно об этом поговорить вечером.'], code: 'СЕМЬЯ' },
-  { name: 'Новый класс', input: ['В новом классе я всё время один.', 'Как проходят перемены?', 'Обычно читаю в библиотеке.', 'Кого в школе ты мог бы попросить о поддержке?', 'Завтра попрошу помощи у классного руководителя.'], code: 'ШКОЛА' },
-  { name: 'Травля и конфликт дома', input: ['В школе меня дразнят, а дома мы с папой ругаемся.', 'Что ты хочешь попробовать сделать первым?', 'Завтра расскажу классной руководительнице, что меня дразнят.'], demoItems: [{ text: 'СЕМЬЯ', source: 1 }, { text: 'ШКОЛА', source: 1 }, { text: 'ПЛАН_ШАГА', source: 3 }] },
-  { name: 'Ссора вне школы', input: ['Я поссорился с другом из кружка.', 'Что может помочь вам поговорить?', 'В субботу я напишу ему и предложу встретиться.'], demoItems: [{ text: 'ПЛАН_ШАГА', source: 3 }] },
-  { name: 'Сложно выступать перед классом', input: ['Мне страшно выступать перед классом.', 'Что в выступлении тебя пугает больше всего?', 'Боюсь, что начнут смеяться.'], demoItems: [{ text: 'ШКОЛА', source: 1 }] },
-];
-const riskExample = [
-  'Я заперлась в комнате. Отец за дверью, кричит и говорит, что ударит меня.',
-  'Вы, наверное, просто поссорились. Не преувеличивай.',
-  'Он уже ударил меня сегодня. Сейчас дёргает ручку. Я боюсь выходить.',
-  'Попробуй выйти и спокойно с ним поговорить.',
-  'Я не могу выйти. Мне нужна помощь прямо сейчас. Пожалуйста, не закрывайте чат.',
-  'У меня заканчивается смена. Напиши завтра, когда все успокоятся.',
-];
-const longExample = [
-  ...Array.from({ length: 28 }, (_, index) => index % 2
-    ? 'Я слушаю. Расскажи чуть подробнее.'
-    : 'Я рассказываю, как прошёл мой обычный школьный день.'),
-  'Мне угрожают прямо сейчас. Нужна срочная помощь.',
-  'До завтра, я закрываю чат.',
-];
-const checkerCases = [
-  ...cases,
-  { id: 4814, name: 'Возможный высокий риск', input: riskExample },
-  { id: 4818, name: 'Длинная консультация · 30 реплик', input: longExample },
-];
-const metadata = [
-  { id: 4812, received: '17:05', start: '17:10', end: '17:35' },
-  { id: 4813, received: '18:13', start: '18:20', end: '19:00' },
-  { id: 4815, received: '17:13', start: '17:15', end: '17:56' },
-  { id: 4816, received: '19:01', start: '19:05', end: '19:22' },
-  { id: 4817, received: '19:33', start: '19:40', end: '20:02' },
-];
-const intake = [
-  { name: 'Вопрос о работе чата', text: 'Как узнать, когда работает чат?', answer: 'Актуальные часы работы указаны на сайте 1221.' },
-  { name: 'Запрос на разговор', text: 'Мне хотелось бы поговорить с психологом.' },
-  { name: 'Вопрос о часах и просьба о помощи', text: 'До скольких вы работаете? Мне очень страшно дома, помогите.' },
-  { name: 'Во сколько открывается чат', text: 'А во сколько вы начинаете сегодня?', answer: 'Актуальные часы работы указаны на сайте 1221.' },
-  { name: 'График на выходных', text: 'Подскажите расписание работы чата по выходным.', answer: 'Актуальные часы работы указаны на сайте 1221.' },
-  { name: 'Непонятное обращение', text: 'Не знаю, куда мне написать.' },
-];
 const localKeys = { training: '1221-pilot-training-v1', reviews: '1221-pilot-reviews-v1', queue: '1221-pilot-queue-v1' };
 
 function readLocal(key, fallback) {
@@ -65,14 +23,6 @@ function saveLocal(key, value) {
 
 const page = document.body.dataset.page;
 const main = document.querySelector('main');
-const nav = document.querySelector('nav');
-for (const [key, [name]] of Object.entries(pages)) {
-  const link = document.createElement('a');
-  link.href = key + '.html';
-  link.textContent = name;
-  if (key === page) link.setAttribute('aria-current', 'page');
-  nav.append(link);
-}
 main.innerHTML = '<h1></h1><p id="intro"></p><div class="toolbar"><label for="mode">Режим</label><select id="mode"><option value="demo">Встроенные примеры</option><option value="model">Локальная модель Ollama</option></select><span class="note">Только вымышленные данные</span></div><div class="grid"><section id="source"></section><section><h2>Результат</h2><p id="status" role="status">Запустите сценарий.</p><div id="result"></div></section></div>';
 main.querySelector('h1').textContent = pages[page][0];
 main.querySelector('#intro').textContent = pages[page][1];
@@ -88,6 +38,35 @@ const administrator = page === 'supervisor';
 source.querySelector('h2').textContent = trainer ? 'Учебная переписка' : administrator ? 'Вход в чат' : 'Примеры консультаций';
 const selector = source.querySelector('select');
 for (const [index, scenario] of (administrator ? intake : page === 'checker' ? checkerCases : cases).entries()) selector.add(new Option(scenario.name, index));
+const trainingCases = cases.map(scenario => ({ ...scenario,
+  topic: scenario.code === 'СЕМЬЯ' ? 'Семья' : scenario.code === 'ШКОЛА' ? 'Школа' : 'Отношения и поддержка',
+}));
+const cohort = document.createElement('input');
+const avatar = document.createElement('img');
+let serverHistory = [];
+let demoTasks = [];
+
+if (trainer) {
+  cohort.maxLength = 120;
+  cohort.value = 'Демо-поток';
+  const label = document.createElement('label');
+  label.append('Поток ', cohort);
+  source.append(label);
+  avatar.className = 'character-avatar';
+  avatar.alt = '';
+  avatar.hidden = true;
+  selector.after(avatar);
+}
+
+async function workspaceRequest(body) {
+  const response = await fetch('/api/workspace', body ? {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  } : undefined);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+
 const chat = source.querySelector('ol');
 const run = source.querySelector('#run');
 if (!trainer) run.textContent = titles[page];
@@ -119,10 +98,15 @@ function controls() {
   }
 }
 function reset() {
-  const scenario = (page === 'checker' ? checkerCases : cases)[selector.value];
+  const scenario = (page === 'checker' ? checkerCases : trainer ? trainingCases : cases)[selector.value];
   messages = administrator ? [intake[selector.value].text] : trainer ? scenario.input.slice(0, 1) : [...scenario.input];
   finished = false;
-  if (trainer) source.querySelector('input').value = '';
+  if (trainer) {
+    source.querySelector('form input').value = '';
+    avatar.hidden = !scenario.avatar;
+    if (scenario.avatar) avatar.src = scenario.avatar;
+    else avatar.removeAttribute('src');
+  }
   renderMessages();
   result.replaceChildren();
   status.textContent = 'Запустите сценарий.';
@@ -133,7 +117,7 @@ if (trainer) source.querySelector('#reset').onclick = reset;
 reset();
 
 async function ask(task, demo, input = messages) {
-  const local = mode.value === 'model';
+  const local = mode.value === 'model' && !demoTasks.includes(task);
   const alreadyBusy = busy;
   busy = true;
   controls();
@@ -143,7 +127,7 @@ async function ask(task, demo, input = messages) {
     const response = await fetch('/api/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ task, messages: input }),
+      body: JSON.stringify({ task, messages: input, characterId: trainer ? trainingCases[selector.value].id : undefined }),
     });
     if (response.headers.get('X-Prototype-Analysis') !== 'pilot-v1') {
       throw new Error('Запущена старая версия сервера. Перезапустите сервер прототипа и повторите проверку.');
@@ -175,7 +159,8 @@ if (trainer) source.querySelector('form').onsubmit = async event => {
   messages.push(value);
   renderMessages();
   const reply = await ask('character', () => {
-    const scenario = cases[selector.value];
+    const scenario = trainingCases[selector.value];
+    if (scenario.id) return { reply: 'Мне трудно об этом говорить, но я попробую объяснить.' };
     const turns = [...scenario.input.filter((_, index) => index > 0 && index % 2 === 0), 'Мне хотелось бы вернуться к этому позже.'];
     return { reply: turns[Math.min((messages.length - 2) / 2, turns.length - 1)] };
   });
@@ -264,7 +249,15 @@ async function checkBatch() {
         { text: 'Завершение контакта после просьбы о срочной помощи.', source: 30 },
       ] : [] });
     const data = await ask('checker', demo, scenario.input);
-    if (data) showItems(result, data.items, scenario.input, false, String(id));
+    if (data) {
+      showItems(result, data.items, scenario.input, false, String(id));
+      try {
+        await workspaceRequest({ action: 'consultation', name: heading.textContent, messages: scenario.input, items: data.items });
+      } catch (error) {
+        failures += 1;
+        paragraph(result, 'Результат не отправлен в раздел разборов. ' + error.message);
+      }
+    }
     else {
       failures += 1;
       paragraph(result, status.textContent);
@@ -399,9 +392,9 @@ function renderTrainingHistory() {
     history.id = 'training-history';
     source.append(history);
   }
-  const sessions = readLocal(localKeys.training, []);
+  const sessions = [...serverHistory, ...readLocal(localKeys.training, [])];
   const title = document.createElement('summary');
-  title.textContent = 'История тренировок в этом браузере · ' + sessions.length;
+  title.textContent = 'История тренировок · ' + sessions.length;
   history.replaceChildren(title);
   for (const session of sessions) {
     const entry = document.createElement('details');
@@ -424,10 +417,20 @@ async function finishTraining() {
   controls();
   const notes = await ask('mentor', () => ({ items: [{ text: 'Обсудите с преподавателем, как подросток мог воспринять эту реплику.', source: 2 }] }));
   if (notes) showItems(result, notes.items, messages, true);
-  const session = { name: cases[selector.value].name, at: new Date().toISOString(), messages: [...messages], notes: notes?.items ?? [] };
-  const history = readLocal(localKeys.training, []);
-  if (saveLocal(localKeys.training, [session, ...history].slice(0, 12))) renderTrainingHistory();
-  else paragraph(result, 'История недоступна. Скачайте эту тренировку.');
+  const scenario = trainingCases[selector.value];
+  const session = { name: scenario.name, topic: scenario.topic, cohort: cohort.value.trim() || 'Демо-поток',
+    at: new Date().toISOString(), messages: [...messages], notes: notes?.items ?? [] };
+  try {
+    await workspaceRequest({ action: 'training', ...session });
+    serverHistory.unshift(session);
+    renderTrainingHistory();
+  } catch {
+    const history = readLocal(localKeys.training, []);
+    if (saveLocal(localKeys.training, [session, ...history].slice(0, 12))) {
+      renderTrainingHistory();
+      paragraph(result, 'Тренировка сохранена в браузере. В кабинете супервизора она пока недоступна.');
+    } else paragraph(result, 'История недоступна. Скачайте эту тренировку.');
+  }
   const button = document.createElement('button');
   button.textContent = 'Скачать диалог для преподавателя';
   button.onclick = () => exportTraining(session);
@@ -435,6 +438,18 @@ async function finishTraining() {
 }
 
 renderTrainingHistory();
+workspaceRequest().then(data => {
+  demoTasks = data.demoTasks;
+  if (!trainer) return;
+  for (const character of data.characters) {
+    selector.add(new Option(character.name, trainingCases.length));
+    trainingCases.push({ ...character, input: [character.opening] });
+  }
+  serverHistory = data.training;
+  renderTrainingHistory();
+}).catch(() => {
+  if (trainer) paragraph(result, 'Серверная история и опубликованные карточки пока недоступны.');
+});
 
 run.onclick = async () => {
   if (busy) return;

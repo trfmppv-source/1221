@@ -138,3 +138,34 @@ th { color: var(--yellow); }
 #training-history, #intake-queue { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .8rem; }
 #training-history details, #intake-queue article { padding: .6rem 0; border-bottom: 1px solid var(--line); }
 #training-history summary { cursor: pointer; color: var(--yellow); }
+
+.account { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin: 0 0 0 auto; }
+.account span { color: var(--muted); }
+.role-login { display: block; max-width: 46rem; }
+.role-login fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+.role-login legend { font-weight: 700; margin-bottom: .6rem; }
+.role-option {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .8rem 1rem;
+  margin-bottom: .5rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  cursor: pointer;
+}
+.role-option:has(input:checked) { border-color: var(--yellow); }
+.role-option:focus-within { outline: 2px solid var(--pink); outline-offset: 2px; }
+.role-option input { margin-top: .35rem; accent-color: var(--yellow); }
+.role-option small { display: block; color: var(--muted); }
+
+.workspace-form { display: grid; align-items: start; gap: .65rem; margin-block: 0 1rem; }
+.workspace-form + .workspace-form, main article + article { border-top: 1px solid var(--line); padding-top: 1rem; }
+.workspace-form label { display: grid; gap: .25rem; }
+.workspace-form input, .workspace-form textarea, .workspace-form select { min-width: 0; width: min(100%, 35rem); }
+.workspace-form textarea { min-height: 5rem; }
+.workspace-form button { justify-self: start; }
+.workspace-sections > section + section { margin-top: 1rem; }
+.character-avatar { width: 4rem; height: 4rem; border-radius: .5rem; object-fit: cover; }
+.preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
