@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Статистика | 1221</title>
+<link rel="stylesheet" href="style.css">
+<body data-page="stats">
+<header><a class="brand" href="index.html" aria-label="1221 — тренажёр"></a>
+<nav aria-label="Инструменты"></nav></header>
+<main></main>
+<footer class="function-details" aria-labelledby="function-details-title">
+<h2 id="function-details-title">О функции</h2>
+<div class="function-details-grid">
+  <div><h3>Что делает</h3><p>Автоматически заполняет таблицу по завершённым диалогам. ИИ предлагает запрос и признак результата. Контекст оставлен для ручной разметки. Время, ожидание и длительность берутся из метаданных. Таблицу можно скачать в CSV.</p></div>
+  <div><h3>Для чего нужна</h3><p>Помогает команде вести сопоставимую статистику по запросам, жизненным обстоятельствам и признакам результата консультаций.</p></div>
+  <div><h3>Как лучше подключить ИИ</h3><p>Бэкенд получает завершённый диалог из Chatwoot и передаёт модели версию справочника НКО. Сервер проверяет коды и номера реплик. Сервер обновляет по ID консультации только колонки ИИ через Google Sheets API, сохраняя данные психолога.</p></div>
+  <div><h3>Какую задачу решает для НКО</h3><p>Уменьшает объём ручной разметки и помогает НКО видеть, с какими запросами обращаются подростки и какие признаки результата отмечаются в консультациях.</p></div>
+</div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Чекер | 1221</title>
+<link rel="stylesheet" href="style.css">
+<body data-page="checker">
+<header><a class="brand" href="index.html" aria-label="1221 — тренажёр"></a>
+<nav aria-label="Инструменты"></nav></header>
+<main></main>
+<footer class="function-details" aria-labelledby="function-details-title">
+<h2 id="function-details-title">О функции</h2>
+<div class="function-details-grid">
+  <div><h3>Что делает</h3><p>Проверяет пакет завершённых консультаций и показывает супервизору возможные ошибки и признаки высокого риска с цитатами. В прототипе пакет запускается кнопкой.</p></div>
+  <div><h3>Для чего нужна</h3><p>Помогает быстро найти места, которые стоит перечитать в контексте всей консультации. Супервизор решает, подтвердить ли замечание.</p></div>
+  <div><h3>Как лучше подключить ИИ</h3><p>Раз в неделю бэкенд забирает завершённые консультации через API Chatwoot и ставит их в очередь. Модель проверяет диалог по версиям критериев НКО и возвращает флаги с ID сообщений. Сервер проверяет ссылки, сохраняет флаги и показывает их в кабинете супервизора.</p></div>
+  <div><h3>Какую задачу решает для НКО</h3><p>Помогает команде НКО регулярно просматривать завершённые консультации и направлять время супервизоров на эпизоды, требующие внимания.</p></div>
+</div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
