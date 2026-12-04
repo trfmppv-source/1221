@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&family=Nunito:wght@400;600;700&display=swap");
+
 :root {
   color-scheme: dark;
   --ink: #242121;
@@ -7,7 +9,7 @@
   --pink: #ff76dc;
   --yellow: #f7da70;
   --line: #67575f;
-  font: 16px/1.55 "Avenir Next", system-ui, sans-serif;
+  font: 1.25rem/1.2 "Nunito", "Avenir Next", system-ui, sans-serif;
   color: var(--paper);
   background: var(--ink);
 }
@@ -30,19 +32,21 @@ header {
   background: center / contain no-repeat url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAK4AAABxCAMAAAB7umgmAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAABg1BMVEUAAAD313D02mry2Wzy12302Gv02m3/33Dz12z12W302Gz02G3z2Wzz12z12Gz02Gz/gN//eOf/eur/eOf/eOT/duX/dub/d+X/d+b/d+b/duX/d+b/duX/dub/d+Tz2Gz/duT/duX/duL/duT/d+X02Wz/cN//duP/d+Tv33D0123/deT/dub/eOP/deT/deTy12zz1mv/duX/d+X/eeb/duT12Wzz2Gz02W312Wz/duX12Wz/d+P02Gz/duXfaMgwFyuAO3JgLVYAAACQQoFAHjnvb9e/WawgDx2QQ4BwNGXfaMnky2WZh0TVvV9rXy9MRCIfGw49NhuYh0TGr1gQCA56bDafSo+AO3O3olEQDgffZ8gQBw7PYLpAHjqPQ4CvUZ5bUSlcUSmJej0uKRQwFyxvNGV/O3MPDgcwFitgLFbfZ8mvUp6QQ4Hly2WvUZ3PYLmgSo9QJkiwUp6olEpQJUe/WKtNRCKnlEqPQ4GolUrPYbpwNGSQQoBQJUinlUr///9BWY16AAAAPXRSTlMAIDBQYHCPEICfv9/vQK/PECAwQGCAcJ+vv8/f71CPkKDfUHDP7xCAkBBgYN9AkDCgsK+wUM9Qr59/f6+Qn2imBAAAAAFiS0dEgGW9nmgAAAAJcEhZcwAAFiUAABYlAUlSJPAAAAkVSURBVHja7ZuLV9NIFMZTLNqCLFQpWGV9sK4vQPflvluFWdpYSkpCHxSkAi0rIrK+WNfH7v7rO5Nk8pyZ3KFVcU+/czyHxGB+mXz3zp07UVF66qmnnnrqvmJ9x+L9x49/bAyRThDGRDI5MHgya2nwYyMxGIfi/YnkZ8MOo0fvD3ckhXXqNNYoURprhHtxzGHMitUBC0UZIyjjWGcymczZc1gTOaZSAUbTjgBGSdzU52MeGA4LQAq143GPHeUURTp6/szh+YK4Fw7HCMLFpJmukVq4A53SsnFPjZ4/211Sooku4MaYA3ux66xYl94XrqJMnvukcBXli64DX1YkMpYsbvcdkXmvuBi4uwPcDdw+Ydod7SZwRvmyY9wh8TRx5Wr3cMeVjmmjcLtp4Q+C2z1HfCBcRbnaFeBr1zvHvQHBdR1x5+7soXHTsQ+Fq6TsW84h9NsngKvYt5xHaB5Ali/MqfPzc/eKxQUObmlRWywv6cayBkataNK4RYRQPhJ2tooczTqXTw25sDX3AmMZRltDBhx32rplHf/7KxKwWOpCCLex6rtCh4ywhi+sZPvlcNfwL90XDu+6ii9pPljPY0esNAnN/Y0Arjm0q5uLmFJrbOn4oBaN28KXadkEEDdj01QjhncdX9AsOIdrdUJvHc8MubRGw/uWIbz4qdpZMC7NZNtkuBa4tHcw7e/+Uw/pL8zEKV274SOp7CDUiKBdxvfdksedJy/yEdcO+K93g+cKVaTmHVx833IpzGJEDy5ahuPetO9tBccch7aAI+sx6+wKxdV0VA7DGFHDa9q9AsdNu97dwH84cxueReqM00XTDimCu4V0Bk0DoZaIlqQFtIN/SAJxp+w748h5vM7lxV54zDidN99HKmFyMYdxB20KaEu6iVuRxzWBuLwqanIeA2c/gmuQ8GZoS4iLvdLeIXkMjHvavvGumZb2EJM3z6sonpCHVBLkpbJTVovpEedZ8EyC7yhhhlv2jVesLFpn8hZoig0KX056TgSXHVKLCO0LafeR+UBQ3JQ7Tn/keLz4WZ4ycQvoPsb9Krtvhjc71ioiWvKgJNd9DcS94sb+sxyP9zmv/plDj3ITGDfLG92GmVX5tOQCkgAHgLi0JHvh2HMvHG/b5J2zVMQheIng7rCyblaQyWza7EvrecC4bo1DSwaSH/zzRZWdx4gZDqyek84Z3RYnBiktMXftELh5zyxLeA+8bx/Zxg5r708b9xX3lTNwS4ZTXdYkRzfjILlFASkWvfUDYk9qljKijl6NZYZS262Ft6xYHIbifmPf1TcTrKme8tuc8p4dDrfNiEENn2zTasgw0y586+eig/Qox+N9LlrJZZRhLq09CfjP6R5a/DxtKdybTvSruSDvun3wRLSS+1bQ0cORtsSgNdxKc8cqMcG4tCSbJxnfo/xdXH4/c+KQv64fF+BitL/8Zyq6WY47sp8HjDvm4AZza9GdMETregHuMgqWDGTx6c3QFfsQjEtLst1wbn3o8BYQr2oQtsiM4Jy2HFy+NegxFHfSwVVDJK+dBKzyVxppLi5m0X0FTnixuUgfCIrrVpDNMIqTIEglsSCLawTgynhZH6ggatTcUFxakj0PhJodZNgj6oZweLm4Db9zzaksWJ6VaV6WxVU5uaq+rR4Ih3eM19HTfc41022ordOQxaUlWZU5uq64wzvFwfWnBTMllLIMXOsRYlBce9d1m7Mco+ImBx4uHs03zgGeL1ZZlaRjBjDuNA21XSEuN/d+18ekrXmnAzyIBrO/V6bRCMa9bd21iA7EuOuc4aUtMr9wtbDqAdQ4zchFmhnAuHYFWWfkXb/wLKfmobhboPYjWUxU5HAvOt6MwM1XmU1KJm54+mWrYfZwslHblmHclYjMkDO7EIwm5aljDCvoNOIj1KI9P9BOFVGaRlIzCpcdbam4IIKitEULHlnc7ahQw1qrMqKNgasBrUDmaVlcuyRDqBiJm3vNiLaRMC7UCmR024fCfQvbWMN2eBc4pSSCDDWoFYhr7FD7HoprlWQFfkEbYYcQLtwK5mxnlZjQnSq7qYdLmHsAXIYdQrhwK5jThCaHa5VkK6K1ucgOl4K4ElYwFz8NOVyrqbcLM0PYDmaLzCNcHrwC0xLcZTlchQ7aUxBu0A4BXDxBgDYrXTPI4k7buJF7wrYOfHa47Mfd4nZIebiWc6BbPzauGj0HU+VVrx0yyg+e2y/LGDdrljhlSVyzJEOAOZiq4LWDr0VGrCBDS7y7KYlLmnprCDAHOyp67ODDNXxFLkAa7UrBcUlJ9jby+wCfHe66dhj34NbkjEtEt2HhuDet9wsoGRzhbEZLyXG3AakhTstfIN0uGqBbP1ZJVkdRSzW/VpxS0m2RlWSNS9S2fweOS2qcFzKhlrNWFn+bP11zcCVzmCXDrnHkcHGoRS3VQsNr2SFNcVsSlY3XDEgSd9LCjVqqBUS3L2jPSVvl7/jxtY+kR9csyRBvL4on0iZ55+KWAm1moCo0M0C3Le2STPTlUH6hQGR+NeQuLUm3eiOXm7Jwy94Pm7Q3jay2WLO0L8J9SfMueKfKKskQv8TJOx9kVcn3QtX5g+LKRmGBzMXYvhYu6TM3sqXKm9bmku77OkscfjWa+8A7VVZJVuWH2hria95qkRHj7rR15iVC3FdOjTEIrslIU2/vH6516ehW1WazObfth5mdidGvPhytGkRt3fwITjwre1f4w8BOznREVL1uFuuuaV/jg71dVbXQHhFc51NCvfyyVV5yAbXG4r/CUHvlq+B+BAHflkth1CMP8ut79cJMH15B6O3NllHTSllZabp/9H+6Ho2bORSuLXZHD84beESAhTv6Cj3VGW5Yg1EdkqOFG2nhdEe4xzrnkwMe6wRXiXdOx3CEwMJTRw83O8z/AHnyiOGeTMZPCMxwugPaiXADsjPUgf6ovn+qA9xL3cQdvDB0QonUkcA9meyH7v50gHtZFvfk4ODgwMBAMpm8kEgk4vH4saGhWCwGGNVOcc+dy2R+DjQgfUy/YCiLKT4kDcVXVEnm0o2P/5oeG52cuZVy/qf4De849XWNSRJ3gkN3BJRxxi6dHjXpRj42kkgjR2nseuqpp57+N/oPVY/pLJ4Zzd4AAAAASUVORK5CYII=");
 }
 nav { display: flex; gap: .25rem; flex-wrap: wrap; }
-nav a { padding: .4rem .7rem; border-radius: .65rem; font-weight: 600; }
+nav a { font-size: 1rem; padding: .4rem .7rem; border-radius: .65rem; font-weight: 600; }
 nav a:hover { color: var(--pink); }
 nav a[aria-current] { color: var(--ink); background: var(--yellow); }
 main { padding-block: clamp(1.9rem, 5vw, 4rem) 3rem; }
 h1 {
-  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-family: "Manrope", "Avenir Next", system-ui, sans-serif;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 700;
   line-height: 1.02;
   margin: 0 0 .6rem;
-  letter-spacing: -.05em;
+  letter-spacing: normal;
   color: var(--yellow);
 }
-#intro { margin: 0 0 1.5rem; color: var(--muted); font-size: 1.1rem; max-width: 46rem; }
-h2 { margin: 0 0 .8rem; font-size: 1.4rem; line-height: 1.25; }
+#intro { margin: 0 0 1.5rem; color: var(--muted); font-size: 1.25rem; max-width: 46rem; }
+h2 { margin: 0 0 .8rem; font-family: "Manrope", "Avenir Next", system-ui, sans-serif; font-size: 1.5rem; line-height: 1.2; }
 .note, #status { color: var(--muted); }
 .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1rem; margin-top: 1rem; }
 section {
@@ -53,7 +57,7 @@ section {
   min-width: 0;
 }
 #source { border-color: var(--yellow); }
-button, select, input {
+button, select, input, textarea {
   max-width: 100%;
   font: inherit;
   padding: .55rem .75rem;
@@ -63,11 +67,12 @@ button, select, input {
   background: var(--ink);
 }
 button {
+  font-size: 1rem;
   cursor: pointer;
   background: var(--pink);
   border-color: var(--pink);
   color: var(--ink);
-  font-weight: 750;
+  font-weight: 700;
 }
 button:not(:disabled):hover { background: #ffa4e9; }
 button:disabled { opacity: .55; cursor: default; }
