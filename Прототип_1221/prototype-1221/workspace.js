@@ -5,7 +5,7 @@ const feedback = document.createElement('p');
 feedback.setAttribute('role', 'status');
 main.append(feedback, workspace);
 
-const roles = { trainee: 'Обучающийся', supervisor: 'Супервизор', consultant: 'Консультант чата', manager: 'Руководитель ИИ-проектов', admin: 'Технический администратор' };
+const roles = { trainee: 'Обучающийся', supervisor: 'Супервизор', consultant: 'Консультант чата', admin: 'Технический администратор' };
 const products = { character: 'ИИ-подросток', mentor: 'ИИ-ментор', checker: 'Чекер', stats: 'Статистика', intake: 'ИИ-администратор', supervision: 'ИИ-супервизор' };
 const instructions = { checker: 'Критерии чекера', mentor: 'Инструкция ИИ-ментора', supervision: 'Инструкция ИИ-супервизора' };
 const providers = { demo: 'Встроенное демо', ollama: 'Ollama' };
@@ -70,7 +70,7 @@ function materials({ characters, versions }) {
 
 function administration({ users, models, keys, schedule, log, backup }) {
   const userForm = (user = {}) => form('user', template`<label>Имя <input name="name" required maxlength="120" value="${user.name}"></label>
-    <label>Роль <select name="role">` + options(roles, user.role) + '</select></label>', user.id ? 'Сохранить роль' : 'Добавить пользователя', user.id);
+    <label>Роль <select name="role" required>` + options({ '': 'Выберите роль', ...roles }, Object.hasOwn(roles, user.role) ? user.role : '') + '</select></label>', user.id ? 'Сохранить роль' : 'Добавить пользователя', user.id);
   const modelForms = Object.entries(products).map(([product, label]) => {
     const model = models[product] || {};
     return form('model', template`<h3>${label}</h3><input type="hidden" name="product" value="${product}">
@@ -91,7 +91,7 @@ function administration({ users, models, keys, schedule, log, backup }) {
     section('Резервная копия', button('backup', 'Создать копию') + ' ' +
       (backup ? button('restore', 'Восстановить из копии') : '<p>Копий пока нет.</p>')) +
     section('Журнал действий', log.length ? '<ul>' + log.map(item =>
-      template`<li>${date(item.at)} · ${roles[item.actor]} · ${item.action}</li>`).join('') + '</ul>' : '<p>Действий пока нет.</p>');
+      template`<li>${date(item.at)} · ${roles[item.actor] ?? 'Прежняя роль'} · ${item.action}</li>`).join('') + '</ul>' : '<p>Действий пока нет.</p>');
 }
 
 function supervision({ training, consultations }) {

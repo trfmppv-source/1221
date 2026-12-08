@@ -13,7 +13,7 @@ const initial = {
   schedule: { minutes: 0, lastRun: null }, log: [],
 };
 export const products = ['character', 'mentor', 'checker', 'stats', 'intake', 'supervision'];
-const roleIds = ['trainee', 'supervisor', 'consultant', 'manager', 'admin'];
+const roleIds = ['trainee', 'supervisor', 'consultant', 'admin'];
 const instructionKinds = ['checker', 'mentor', 'supervision'];
 
 function load(path, fallback) {
@@ -79,7 +79,7 @@ const changes = {
       return 'Сохранён разбор консультации';
     },
   },
-  manager: {
+  admin: {
     character(next, data) {
       need(string(data.name, 120) && string(data.topic, 120) && string(data.opening, 1200) && string(data.card, 16000));
       need(data.avatar === '' || (typeof data.avatar === 'string' && data.avatar.length < 750000 &&
@@ -106,8 +106,6 @@ const changes = {
       for (const item of next.versions.filter(item => item.kind === version.kind)) item.active = item.id === version.id;
       return 'Активирована версия инструкции';
     },
-  },
-  admin: {
     user(next, data) {
       need(string(data.name, 120) && roleIds.includes(data.role));
       const previous = next.users.find(item => item.id === data.id);
@@ -158,8 +156,8 @@ export function view(role) {
     .map(({ card, ...character }) => character), training: state.training, demoTasks };
   if (role === 'supervisor') return { training: state.training, consultations: state.consultations, demoTasks };
   if (role === 'consultant') return { demoTasks };
-  if (role === 'manager') return { characters: state.characters, versions: state.versions };
-  return { users: state.users, models: state.models, demoTasks, keys: Object.keys(state.keys), schedule: state.schedule,
+  return { characters: state.characters, versions: state.versions, users: state.users,
+    models: state.models, demoTasks, keys: Object.keys(state.keys), schedule: state.schedule,
     log: state.log, backup: Boolean(load(backupPath, null)) };
 }
 

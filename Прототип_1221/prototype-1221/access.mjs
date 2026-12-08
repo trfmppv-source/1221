@@ -22,18 +22,11 @@ export const roles = new Map([
     pages: { '/supervisor.html': 'Входящие обращения' },
     tasks: ['intake'],
   }],
-  ['manager', {
-    id: 'manager',
-    name: 'Руководитель ИИ-проектов',
-    description: 'Карточки персонажей, критерии чекера и инструкции ИИ.',
-    pages: { '/materials': 'Материалы и версии' },
-    tasks: [],
-  }],
   ['admin', {
     id: 'admin',
     name: 'Технический администратор',
-    description: 'Пользователи, роли, модели и эксплуатация.',
-    pages: { '/administration': 'Настройки платформы' },
+    description: 'Пользователи, модели, материалы и эксплуатация.',
+    pages: { '/administration': 'Настройки платформы', '/materials': 'Материалы и версии' },
     tasks: [],
   }],
 ]);

@@ -29,9 +29,8 @@ try {
   const matrix = {
     trainee: ['/index.html'],
     supervisor: ['/checker.html', '/stats.html', '/supervision'],
-    manager: ['/materials'],
     consultant: ['/supervisor.html'],
-    admin: ['/administration'],
+    admin: ['/administration', '/materials'],
   };
   const cookieFrom = response => response.headers.get('set-cookie').split(';')[0];
 
@@ -39,6 +38,7 @@ try {
   assert.equal((await request('/index.html')).status, 303);
   assert.equal((await analyze('mentor')).status, 401);
   assert.equal((await login('constructor')).status, 400);
+  assert.equal((await login('manager')).status, 400);
   assert.equal((await request('/login', {
     method: 'POST', headers: { origin: 'https://other.example' },
     body: new URLSearchParams({ role: 'admin' }),
@@ -61,7 +61,7 @@ try {
         }
       }
     }
-    const tasks = { trainee: ['character', 'mentor'], supervisor: ['checker', 'stats'], manager: [], consultant: ['intake'], admin: [] };
+    const tasks = { trainee: ['character', 'mentor'], supervisor: ['checker', 'stats'], consultant: ['intake'], admin: [] };
     for (const task of Object.values(tasks).flat()) {
       assert.equal((await analyze(task, cookie)).status, tasks[role].includes(task) ? 400 : 403, role + ' ' + task);
     }
@@ -80,7 +80,7 @@ try {
   await login('supervisor', first);
   assert.equal((await analyze('mentor', first)).status, 401);
   assert.equal((await analyze('mentor', 'prototype_session=trainee')).status, 401);
-  console.log('OK: пять ролей, страницы, API, выход и смена роли');
+  console.log('OK: четыре роли, страницы, API, выход и смена роли');
 
   const workspace = (cookie, body) => request('/api/workspace', body ? {
     method: 'POST', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify(body),
@@ -104,17 +104,18 @@ try {
   assert.equal((await request('/api/workspace')).status, 401);
   const character = { name: 'Тестовый персонаж', topic: 'Школа', opening: 'Мне трудно в новом классе.', card: 'Вымышленная карточка', avatar: '' };
   await write('trainee', 'character', character, 403);
-  await write('manager', 'character', character);
-  const { id } = (await read('manager')).characters[0];
+  await write('consultant', 'character', character, 403);
+  await write('admin', 'character', character);
+  const { id } = (await read('admin')).characters[0];
   assert.equal((await read('trainee')).characters.length, 0);
-  await write('manager', 'publish', { id });
+  await write('admin', 'publish', { id });
   assert.equal((await read('trainee')).characters[0].name, character.name);
   assert(!Object.hasOwn((await read('trainee')).characters[0], 'card'));
   for (const text of ['Первая версия', 'Вторая версия']) {
-    await write('manager', 'version', { kind: 'mentor', text });
-    await write('manager', 'activate', { id: (await read('manager')).versions[0].id });
+    await write('admin', 'version', { kind: 'mentor', text });
+    await write('admin', 'activate', { id: (await read('admin')).versions[0].id });
   }
-  assert.deepEqual((await read('manager')).versions.map(version => version.active), [true, false]);
+  assert.deepEqual((await read('admin')).versions.map(version => version.active), [true, false]);
 
   const messages = [character.opening, 'Как ты себя чувствуешь?'];
   const notes = [{ source: 2, text: 'Открытый вопрос.' }];
@@ -126,6 +127,7 @@ try {
   await write('supervisor', 'generate', { id: consultation.id });
   assert.match((await read('supervisor')).consultations[0].review, /Реплика 2/);
 
+  await write('admin', 'user', { role: 'manager', name: 'Демо-пользователь' }, 400);
   await write('admin', 'user', { role: 'trainee', name: 'Демо-пользователь' });
   const user = (await read('admin')).users[0];
   await write('admin', 'user', { ...user, role: 'supervisor' });
@@ -138,7 +140,7 @@ try {
   await write('admin', 'run');
   assert((await read('admin')).schedule.lastRun);
   await write('admin', 'backup');
-  await write('manager', 'publish', { id });
+  await write('admin', 'publish', { id });
   assert.equal((await read('trainee')).characters.length, 0);
   await write('admin', 'restore');
   assert.equal((await read('trainee')).characters.length, 1);
