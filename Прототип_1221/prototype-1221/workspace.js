@@ -116,6 +116,7 @@ function supervision({ training, consultations }) {
 }
 
 async function request(path, body) {
+  if (window.pagesDemo) return window.pagesDemo.request(body);
   const response = await fetch(path, body ? {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   } : undefined);
@@ -126,8 +127,16 @@ async function request(path, body) {
 
 let data;
 function render() {
-  const renderPage = { '/materials': materials, '/administration': administration, '/supervision': supervision }[location.pathname];
+  const renderPage = { '/materials': materials, '/administration': administration, '/supervision': supervision }[window.pagesDemo?.workspacePath ?? location.pathname];
   workspace.innerHTML = renderPage(data);
+  if (!window.pagesDemo) return;
+  const checker = workspace.querySelector('a[href="/checker.html"]');
+  if (checker) checker.href = 'checker.html';
+  if (window.pagesDemo.workspacePath !== '/supervision') {
+    for (const control of workspace.querySelectorAll('input,button,select,textarea')) {
+      control.disabled = true;
+    }
+  }
 }
 async function refresh() {
   data = await request('/api/workspace');

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
-const roles = new Map([
+export const roles = new Map([
   ['trainee', {
     id: 'trainee',
     name: 'Обучающийся',

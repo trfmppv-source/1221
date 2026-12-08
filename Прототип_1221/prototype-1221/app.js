@@ -30,6 +30,10 @@ const source = main.querySelector('#source');
 const status = main.querySelector('#status');
 const result = main.querySelector('#result');
 const mode = main.querySelector('#mode');
+if (window.pagesDemo) {
+  mode.querySelector('[value="model"]').remove();
+  main.querySelector('.toolbar .note').textContent = 'Вымышленные данные · GitHub Pages';
+}
 const trainer = page === 'index';
 const titles = { checker: 'Проверить все консультации', supervisor: 'Обработать входящее', stats: 'Заполнить таблицу' };
 source.innerHTML = '<h2 style="margin-bottom:.5rem"></h2><label for="scenario">Сценарий</label> <select id="scenario"></select><ol class="chat" aria-label="Реплики"></ol>' +
@@ -59,6 +63,7 @@ if (trainer) {
 }
 
 async function workspaceRequest(body) {
+  if (window.pagesDemo) return window.pagesDemo.request(body);
   const response = await fetch('/api/workspace', body ? {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   } : undefined);
