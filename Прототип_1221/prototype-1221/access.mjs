@@ -15,6 +15,13 @@ export const roles = new Map([
     pages: { '/checker.html': 'Чекер', '/stats.html': 'Статистика', '/supervision': 'Разборы' },
     tasks: ['checker', 'stats'],
   }],
+  ['consultant', {
+    id: 'consultant',
+    name: 'Консультант чата',
+    description: 'Входящие обращения и подтверждение приёма в учебной очереди.',
+    pages: { '/supervisor.html': 'Входящие обращения' },
+    tasks: ['intake'],
+  }],
   ['manager', {
     id: 'manager',
     name: 'Руководитель ИИ-проектов',
@@ -26,8 +33,8 @@ export const roles = new Map([
     id: 'admin',
     name: 'Технический администратор',
     description: 'Пользователи, роли, модели и эксплуатация.',
-    pages: { '/administration': 'Настройки платформы', '/supervisor.html': 'ИИ-администратор' },
-    tasks: ['intake'],
+    pages: { '/administration': 'Настройки платформы' },
+    tasks: [],
   }],
 ]);
 

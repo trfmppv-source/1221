@@ -5,7 +5,7 @@ const feedback = document.createElement('p');
 feedback.setAttribute('role', 'status');
 main.append(feedback, workspace);
 
-const roles = { trainee: 'Обучающийся', supervisor: 'Супервизор', manager: 'Руководитель ИИ-проектов', admin: 'Технический администратор' };
+const roles = { trainee: 'Обучающийся', supervisor: 'Супервизор', consultant: 'Консультант чата', manager: 'Руководитель ИИ-проектов', admin: 'Технический администратор' };
 const products = { character: 'ИИ-подросток', mentor: 'ИИ-ментор', checker: 'Чекер', stats: 'Статистика', intake: 'ИИ-администратор', supervision: 'ИИ-супервизор' };
 const instructions = { checker: 'Критерии чекера', mentor: 'Инструкция ИИ-ментора', supervision: 'Инструкция ИИ-супервизора' };
 const providers = { demo: 'Встроенное демо', ollama: 'Ollama' };

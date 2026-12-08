@@ -30,7 +30,8 @@ try {
     trainee: ['/index.html'],
     supervisor: ['/checker.html', '/stats.html', '/supervision'],
     manager: ['/materials'],
-    admin: ['/administration', '/supervisor.html'],
+    consultant: ['/supervisor.html'],
+    admin: ['/administration'],
   };
   const cookieFrom = response => response.headers.get('set-cookie').split(';')[0];
 
@@ -60,16 +61,16 @@ try {
         }
       }
     }
-    const tasks = { trainee: ['character', 'mentor'], supervisor: ['checker', 'stats'], manager: [], admin: ['intake'] };
+    const tasks = { trainee: ['character', 'mentor'], supervisor: ['checker', 'stats'], manager: [], consultant: ['intake'], admin: [] };
     for (const task of Object.values(tasks).flat()) {
       assert.equal((await analyze(task, cookie)).status, tasks[role].includes(task) ? 400 : 403, role + ' ' + task);
     }
     assert.equal((await request('/logout', { method: 'POST', headers: { cookie } })).status, 303);
     assert.equal((await request(allowed[0], { headers: { cookie } })).status, 303);
   }
-  const admin = cookieFrom(await login('admin'));
+  const consultant = cookieFrom(await login('consultant'));
   const intake = await request('/api/analyze', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', cookie: admin },
+    method: 'POST', headers: { 'Content-Type': 'application/json', cookie: consultant },
     body: JSON.stringify({ task: 'intake', messages: ['Как узнать, когда работает чат?'] }),
   });
   assert.equal(intake.status, 200);
@@ -79,13 +80,17 @@ try {
   await login('supervisor', first);
   assert.equal((await analyze('mentor', first)).status, 401);
   assert.equal((await analyze('mentor', 'prototype_session=trainee')).status, 401);
-  console.log('OK: четыре роли, страницы, API, выход и смена роли');
+  console.log('OK: пять ролей, страницы, API, выход и смена роли');
 
   const workspace = (cookie, body) => request('/api/workspace', body ? {
     method: 'POST', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify(body),
   } : { headers: { cookie } });
   const cookies = {};
   for (const role of Object.keys(matrix)) cookies[role] = cookieFrom(await login(role));
+  const consultantWorkspace = await workspace(cookies.consultant);
+  assert.deepEqual(Object.keys(await consultantWorkspace.json()), ['demoTasks']);
+  assert.equal((await workspace(cookies.consultant, { action: 'backup' })).status, 403);
+
   const read = async role => {
     const response = await workspace(cookies[role]);
     assert.equal(response.status, 200);

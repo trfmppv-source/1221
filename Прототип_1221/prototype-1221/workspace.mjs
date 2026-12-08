@@ -13,7 +13,7 @@ const initial = {
   schedule: { minutes: 0, lastRun: null }, log: [],
 };
 export const products = ['character', 'mentor', 'checker', 'stats', 'intake', 'supervision'];
-const roleIds = ['trainee', 'supervisor', 'manager', 'admin'];
+const roleIds = ['trainee', 'supervisor', 'consultant', 'manager', 'admin'];
 const instructionKinds = ['checker', 'mentor', 'supervision'];
 
 function load(path, fallback) {
@@ -157,6 +157,7 @@ export function view(role) {
   if (role === 'trainee') return { characters: state.characters.filter(item => item.published)
     .map(({ card, ...character }) => character), training: state.training, demoTasks };
   if (role === 'supervisor') return { training: state.training, consultations: state.consultations, demoTasks };
+  if (role === 'consultant') return { demoTasks };
   if (role === 'manager') return { characters: state.characters, versions: state.versions };
   return { users: state.users, models: state.models, demoTasks, keys: Object.keys(state.keys), schedule: state.schedule,
     log: state.log, backup: Boolean(load(backupPath, null)) };
@@ -175,7 +176,7 @@ export function change(role, action, data) {
     return true;
   }
   const allowed = changes[role];
-  if (!Object.hasOwn(allowed, action)) return false;
+  if (!allowed || !Object.hasOwn(allowed, action)) return false;
   const next = structuredClone(state);
   commit(next, role, allowed[action](next, data));
   return true;

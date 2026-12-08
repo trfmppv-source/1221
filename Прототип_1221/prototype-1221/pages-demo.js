@@ -32,6 +32,7 @@
       if (!body) {
         if (demoRole === 'trainee') return { characters: [], training: state.training, demoTasks: [] };
         if (demoRole === 'supervisor') return { ...state, demoTasks: [] };
+        if (demoRole === 'consultant') return { demoTasks: [] };
         if (demoRole === 'manager') return { characters: [], versions: [] };
         return {
           users: [{ id: 'sample', name: 'Учебная учётная запись', role: 'trainee' }],
